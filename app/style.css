@@ -1,0 +1,144 @@
+/* NusaData — desain orisinal: kertas hangat, tinta hijau tua, teal, amber. */
+:root {
+  --paper: #f7f5ef;
+  --card: #fffdf8;
+  --ink: #173f3a;
+  --teal: #0f766e;
+  --teal-dark: #0b5e57;
+  --amber: #d97706;
+  --muted: #5f6b66;
+  --line: #e3ded0;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+h1 { font-size: 2.1rem; line-height: 1.15; margin: 0.2em 0 0.4em; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; margin: 0 0 0.6em; }
+h3 { font-size: 1rem; margin: 0 0 0.3em; }
+p { margin: 0 0 0.8em; }
+a { color: var(--teal); }
+a:hover { color: var(--teal-dark); }
+
+/* Header */
+.site-header { background: var(--card); border-bottom: 3px solid var(--teal); position: sticky; top: 0; z-index: 10; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand strong { display: block; font-size: 1.3rem; line-height: 1.1; }
+.brand small { display: block; color: var(--muted); font-size: 0.78rem; }
+.site-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.site-nav a { text-decoration: none; color: var(--ink); font-weight: 600; padding: 7px 11px; border-radius: 8px; }
+.site-nav a:hover { background: #eef4f2; }
+.site-nav a[aria-current="page"] { background: var(--teal); color: #fff; }
+
+/* Halaman */
+main { padding: 28px 20px 40px; }
+.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; font-weight: 700; color: var(--amber); margin: 0 0 6px; }
+.lede { font-size: 1.12rem; color: #33413d; max-width: 62ch; }
+.updated { color: var(--muted); font-size: 0.9rem; }
+.page-head { margin-bottom: 22px; }
+.hero { padding: 18px 0 26px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+.hero h1 { font-size: 2.6rem; }
+
+/* Kartu dan grid */
+.grid { display: grid; gap: 16px; }
+.grid.stats { grid-template-columns: repeat(3, 1fr); }
+.grid.charts { grid-template-columns: repeat(2, 1fr); }
+.grid.links { grid-template-columns: repeat(2, 1fr); }
+.card, .stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(23, 63, 58, 0.06);
+}
+.stat-card { border-top: 4px solid var(--teal); }
+.stat-card:nth-child(3n+2) { border-top-color: var(--amber); }
+.big { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0.1em 0; }
+.unit { color: var(--muted); font-size: 0.92rem; }
+.note { margin-bottom: 0.2em; }
+.delta { color: var(--teal-dark); font-weight: 600; margin-bottom: 0.4em; }
+.source { color: var(--muted); font-size: 0.82rem; margin-bottom: 0.6em; }
+.split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin: 26px 0; }
+.split > .card { margin: 0; }
+section + section, .card + .card { margin-top: 16px; }
+section { margin-bottom: 8px; }
+
+.link-card {
+  display: block; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; text-decoration: none; color: var(--ink);
+}
+.link-card:hover { border-color: var(--teal); }
+.link-card strong { display: block; font-size: 1.1rem; color: var(--teal-dark); margin-bottom: 4px; }
+.link-card span { color: var(--muted); font-size: 0.95rem; }
+
+.btn {
+  display: inline-block; background: var(--teal); color: #fff !important;
+  padding: 9px 16px; border-radius: 9px; text-decoration: none; font-weight: 700;
+  border: none; cursor: pointer; font-size: 0.95rem;
+}
+.btn:hover { background: var(--teal-dark); }
+
+/* Grafik */
+canvas.chart { width: 100%; display: block; }
+.chart-card canvas { margin: 6px 0 4px; }
+.chart-data { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.chart-data summary { cursor: pointer; font-weight: 600; color: var(--teal-dark); font-size: 0.92rem; }
+.chart-data table { margin-top: 8px; font-size: 0.9rem; }
+
+/* Tabel */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { background: #eef4f2; font-weight: 700; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+button.sort { background: none; border: none; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; padding: 0; text-align: left; }
+button.sort:hover { color: var(--teal); }
+.tag { font-size: 0.75rem; background: #fdf0d5; color: #92400e; border-radius: 6px; padding: 1px 6px; font-weight: 600; }
+
+/* Kontrol halaman data */
+.controls { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin-bottom: 10px; }
+.controls label { font-weight: 600; font-size: 0.92rem; display: flex; flex-direction: column; gap: 4px; }
+.controls input, .controls select {
+  font: inherit; padding: 8px 10px; border: 1px solid #c9c4b4; border-radius: 8px; background: #fff; color: var(--ink);
+}
+.controls input { min-width: 240px; }
+.count { color: var(--muted); font-size: 0.9rem; }
+
+/* Pulau dan produk */
+.islands { list-style: none; padding: 0; margin: 0 0 10px; }
+.islands li { display: grid; grid-template-columns: 190px 1fr 70px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.bar-track { display: block; background: #edeae0; border-radius: 6px; height: 12px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--teal); border-radius: 6px; }
+.products { list-style: none; padding: 0; margin: 0; }
+.products li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.sources { padding-left: 20px; }
+.sources li { margin-bottom: 8px; }
+
+/* Footer */
+.site-footer { background: var(--ink); color: #d7e3df; padding: 26px 0 30px; font-size: 0.92rem; }
+.site-footer strong { color: #fff; }
+.site-footer p { margin-bottom: 0.5em; }
+
+/* Ponsel */
+@media (max-width: 760px) {
+  h1 { font-size: 1.7rem; }
+  .hero h1 { font-size: 2rem; }
+  .grid.stats, .grid.charts, .grid.links { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+  .site-nav { gap: 2px; }
+  .site-nav a { padding: 6px 8px; font-size: 0.92rem; }
+  .islands li { grid-template-columns: 120px 1fr 60px; }
+  .controls input { min-width: 0; width: 100%; }
+  .controls label { width: 100%; }
+  main { padding-top: 20px; }
+}
