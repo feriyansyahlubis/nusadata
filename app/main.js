@@ -15,6 +15,7 @@ const TITLES = {
 };
 
 let provinceSort = { key: 'pop', dir: 'desc' };
+let dataSort = { key: null, dir: 'desc' };
 
 function route() {
   const hash = location.hash.replace(/^#/, '') || '/';
@@ -27,7 +28,7 @@ function route() {
   if (path === '/tren') view.innerHTML = renderTrends();
   else if (path === '/provinsi') view.innerHTML = renderProvinces(provinceSort.key, provinceSort.dir);
   else if (path === '/data') {
-    view.innerHTML = renderData();
+    view.innerHTML = renderData(dataSort);
     wireDataPage();
   } else if (path === '/tentang') view.innerHTML = renderAbout();
   else view.innerHTML = renderHome();
@@ -38,11 +39,22 @@ function route() {
 function visibleRows() {
   const q = (document.getElementById('data-search').value || '').trim().toLowerCase();
   const cat = document.getElementById('data-category').value;
-  return TABLE_ROWS.filter((r) => {
+  const rows = TABLE_ROWS.filter((r) => {
     const matchesQuery = !q || r.join(' ').toLowerCase().includes(q);
     const matchesCat = !cat || r[0] === cat;
     return matchesQuery && matchesCat;
   });
+  // Sortir diterapkan di atas hasil cari/filter yang sedang tampil.
+  // Kolom Nilai tidak diurutkan: satuannya campur (%, Rp, US$), jadi
+  // pengurutan angka antar-baris tidak bermakna.
+  if (dataSort.key === 'tahun') {
+    rows.sort((a, b) => (dataSort.dir === 'asc' ? +a[3] - +b[3] : +b[3] - +a[3]));
+  } else if (dataSort.key === 'indikator') {
+    rows.sort((a, b) =>
+      dataSort.dir === 'asc' ? a[1].localeCompare(b[1], 'id') : b[1].localeCompare(a[1], 'id'),
+    );
+  }
+  return rows;
 }
 
 function refreshDataTable() {
@@ -80,6 +92,26 @@ function wireDataPage() {
 view.addEventListener('click', (event) => {
   const button = event.target.closest('button.sort');
   if (!button) return;
+  // Sortir tabel Data (Tahun / Indikator) — terpisah dari sortir provinsi.
+  if (button.dataset.dataSort) {
+    const key = button.dataset.dataSort;
+    if (dataSort.key === key) {
+      dataSort.dir = dataSort.dir === 'desc' ? 'asc' : 'desc';
+    } else {
+      dataSort = { key, dir: key === 'tahun' ? 'desc' : 'asc' };
+    }
+    refreshDataTable();
+    document.querySelectorAll('#data-table button.sort').forEach((h) => {
+      const label = h.textContent.replace(/ [↑↓]$/, '');
+      h.textContent = label + (h.dataset.dataSort === key ? (dataSort.dir === 'desc' ? ' ↓' : ' ↑') : '');
+      const th = h.closest('th');
+      if (th) {
+        if (h.dataset.dataSort === key) th.setAttribute('aria-sort', dataSort.dir === 'desc' ? 'descending' : 'ascending');
+        else th.removeAttribute('aria-sort');
+      }
+    });
+    return;
+  }
   const key = button.dataset.sort;
   if (provinceSort.key === key) {
     provinceSort.dir = provinceSort.dir === 'desc' ? 'asc' : 'desc';

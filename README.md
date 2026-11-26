@@ -20,8 +20,8 @@ Setiap angka di situs ini ditulis lengkap dengan tahun dan sumbernya (BPS, Bank 
 
 - **Beranda** — enam kartu indikator utama, grafik pratinjau pertumbuhan ekonomi, sorotan provinsi terpadat.
 - **Tren & Pertumbuhan** — tujuh grafik canvas lima tahun (ekonomi, inflasi, pengangguran, kemiskinan, IPM, penduduk, perdagangan), masing-masing dengan insight.
-- **Provinsi** — grafik batang dan tabel 12 provinsi terpadat yang bisa diurutkan berdasarkan populasi, kepadatan, atau pangsa; plus sebaran penduduk per pulau.
-- **Tabel Data** — 35 indikator yang bisa dicari, disaring per kategori, dan diunduh sebagai CSV berisi persis baris yang sedang tampil; plus produk perdagangan utama 2025.
+- **Provinsi** — grafik batang dan tabel 12 provinsi terpadat yang bisa diurutkan berdasarkan populasi, kepadatan, atau pangsa; kolom Pangsa dilengkapi bilah visual dan penanda provinsi di atas rata-rata (6,34%); plus sebaran penduduk per pulau.
+- **Tabel Data** — 35 indikator yang bisa dicari, disaring per kategori, diurutkan berdasarkan nama indikator atau tahun, dan diunduh sebagai CSV berisi persis baris yang sedang tampil; plus produk perdagangan utama 2025.
 - **Tentang & Sumber** — sembilan penerbit resmi, catatan metodologi, dan disclaimer independensi.
 
 ## Menjalankan secara lokal

@@ -110,16 +110,21 @@ export function renderTrends() {
 }
 
 export function provinceRows(list) {
+  // Rata-rata pangsa dihitung dari angka yang sudah ada di data.js
+  // (total pangsa 12 provinsi 76,07% / 12 = 6,34%) — dipakai sebagai
+  // pembanding, bukan angka baru.
+  const avgShare = PROVINCES.reduce((sum, p) => sum + p.share, 0) / PROVINCES.length;
+  const maxShare = Math.max(...PROVINCES.map((p) => p.share));
   return list
     .map(
       (p, i) => `<tr>
         <td>${i + 1}</td>
-        <td><strong>${p.name}</strong>${p.yearNote ? ` <span class="tag">${p.yearNote}</span>` : ''}</td>
+        <td><strong>${p.name}</strong>${p.yearNote ? ` <span class="tag">${p.yearNote}</span>` : ''}${p.share > avgShare ? ' <span class="tag tag-above">di atas rata-rata</span>' : ''}</td>
         <td>${p.capital}</td>
         <td class="num">${fmtNum(p.pop)}</td>
         <td class="num">${fmtNum(p.area)}</td>
         <td class="num">${fmtNum(p.density)}</td>
-        <td class="num">${fmtShare(p.share)}</td>
+        <td class="num share-cell"><span class="share-val">${fmtShare(p.share)}</span><span class="share-bar" role="img" aria-label="Pangsa ${fmtShare(p.share)} dari penduduk Indonesia"><span class="share-fill" style="width:${((p.share / maxShare) * 100).toFixed(1)}%"></span></span></td>
       </tr>`,
     )
     .join('');
@@ -131,6 +136,8 @@ export function renderProvinces(sortKey, sortDir) {
     const bv = b[sortKey];
     return sortDir === 'asc' ? av - bv : bv - av;
   });
+  const avgShare = PROVINCES.reduce((sum, p) => sum + p.share, 0) / PROVINCES.length;
+  const aboveAvg = PROVINCES.filter((p) => p.share > avgShare).map((p) => p.name).join(', ');
   const arrow = (key) => (sortKey === key ? (sortDir === 'desc' ? ' ↓' : ' ↑') : '');
   const islands = ISLANDS.map(
     (s) => `<li><span>${s.island}</span><span class="bar-track"><span class="bar-fill" style="width:${s.share}%"></span></span><strong>${fmtShare(s.share)}</strong></li>`,
@@ -152,15 +159,16 @@ export function renderProvinces(sortKey, sortDir) {
     <table id="province-table">
       <thead><tr>
         <th>#</th><th>Provinsi</th><th>Ibu kota</th>
-        <th><button class="sort" data-sort="pop">Penduduk${arrow('pop')}</button></th>
+        <th><button class="sort" data-sort="pop" aria-label="Urutkan berdasarkan penduduk">Penduduk${arrow('pop')}</button></th>
         <th>Luas (km²)</th>
-        <th><button class="sort" data-sort="density">Kepadatan (/km²)${arrow('density')}</button></th>
-        <th><button class="sort" data-sort="share">Pangsa${arrow('share')}</button></th>
+        <th><button class="sort" data-sort="density" aria-label="Urutkan berdasarkan kepadatan">Kepadatan (/km²)${arrow('density')}</button></th>
+        <th><button class="sort" data-sort="share" aria-label="Urutkan berdasarkan pangsa penduduk">Pangsa${arrow('share')}</button></th>
       </tr></thead>
       <tbody>${provinceRows(sorted)}</tbody>
     </table>
     </div>
     ${sourceLine('BPS — proyeksi penduduk pertengahan 2025; Sulawesi Selatan memakai angka 2024.')}
+    <p>Rata-rata pangsa kedua belas provinsi ini adalah ${fmtShare(avgShare)} dari penduduk Indonesia. Hanya ${aboveAvg} yang berada di atas rata-rata — ketiganya bersama-sama menampung ${fmtShare(PROVINCES.slice(0, 3).reduce((sum, p) => sum + p.share, 0))} penduduk.</p>
   </section>
   <section class="card">
     <h2>Sebaran penduduk per pulau</h2>
@@ -181,16 +189,18 @@ export function dataRows(rows) {
     .join('');
 }
 
-export function renderData() {
+export function renderData(dataSort = { key: null, dir: 'desc' }) {
   const cats = [...new Set(TABLE_ROWS.map((r) => r[0]))];
   const options = cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+  const dataArrow = (key) => (dataSort.key === key ? (dataSort.dir === 'desc' ? ' ↓' : ' ↑') : '');
+  const dataAriaSort = (key) => (dataSort.key === key ? ` aria-sort="${dataSort.dir === 'desc' ? 'descending' : 'ascending'}"` : '');
   const productList = (title, items) =>
     `<div><h3>${title}</h3><ul class="products">${items.map(([n, s]) => `<li><span>${n}</span><strong>${s}</strong></li>`).join('')}</ul></div>`;
   return `
   <section class="page-head">
     <p class="kicker">Tabel Data</p>
     <h1>35 indikator dalam satu tabel</h1>
-    <p class="lede">Cari berdasarkan kata kunci, saring per kategori, lalu unduh hasilnya sebagai CSV. File yang diunduh berisi persis baris yang sedang tampil.</p>
+    <p class="lede">Cari berdasarkan kata kunci, saring per kategori, urutkan berdasarkan indikator atau tahun, lalu unduh hasilnya sebagai CSV. File yang diunduh berisi persis baris yang sedang tampil.</p>
   </section>
   <section class="card">
     <div class="controls">
@@ -206,7 +216,7 @@ export function renderData() {
     <p id="data-count" class="count" aria-live="polite">Menampilkan 35 dari 35 indikator.</p>
     <div class="table-wrap">
     <table id="data-table">
-      <thead><tr><th>Kategori</th><th>Indikator</th><th>Nilai</th><th>Tahun</th><th>Sumber</th></tr></thead>
+      <thead><tr><th>Kategori</th><th${dataAriaSort('indikator')}><button class="sort" data-data-sort="indikator" aria-label="Urutkan berdasarkan nama indikator">Indikator${dataArrow('indikator')}</button></th><th>Nilai</th><th${dataAriaSort('tahun')}><button class="sort" data-data-sort="tahun" aria-label="Urutkan berdasarkan tahun">Tahun${dataArrow('tahun')}</button></th><th>Sumber</th></tr></thead>
       <tbody>${dataRows(TABLE_ROWS)}</tbody>
     </table>
     </div>

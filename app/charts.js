@@ -32,10 +32,9 @@ function niceMax(values) {
   return nice * power;
 }
 
-function drawAxes(ctx, width, height, max, unit) {
+function drawAxes(ctx, width, height, max, unit, padT = 14) {
   const padL = 52;
   const padR = 14;
-  const padT = 14;
   const padB = 30;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -137,7 +136,9 @@ export function drawGrouped(canvas, labels, series, unit) {
   const { ctx, width, height } = setupCanvas(canvas);
   const all = series.flatMap((s) => s.values);
   const max = niceMax(all);
-  const a = drawAxes(ctx, width, height, max, unit);
+  // padT 26 memberi ruang antara legenda (atas) dan garis grid teratas,
+  // supaya label sumbu "500" tidak menempel pada legenda.
+  const a = drawAxes(ctx, width, height, max, unit, 26);
   const step = a.plotW / labels.length;
   const groupW = Math.min(72, step * 0.62);
   const barW = groupW / series.length;
@@ -151,6 +152,28 @@ export function drawGrouped(canvas, labels, series, unit) {
       ctx.beginPath();
       ctx.roundRect(x, y, barW - 2, barH, [3, 3, 0, 0]);
       ctx.fill();
+    });
+  });
+  // Label nilai bertumpuk di atas tiap kelompok tahun, satu baris per seri,
+  // berwarna sesuai batangnya (teal = Ekspor, amber = Impor). Label di atas
+  // tiap batang langsung tidak muat: jarak antar-pusat batang hanya ~25–36px
+  // sementara "291,98" butuh ~38px, jadi label berpasangan bertabrakan.
+  // Seri tertinggi dilabel paling dekat dengan batangnya.
+  labels.forEach((_, i) => {
+    const tops = series.map((s) => a.padT + a.plotH - (a.plotH * s.values[i]) / max);
+    const yTop = Math.min(...tops);
+    const cx = a.padL + step * i + step / 2;
+    const order = series.map((s, si) => si).sort((x, y) => series[y].values[i] - series[x].values[i]);
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    order.forEach((si, rank) => {
+      ctx.fillStyle = colors[si % colors.length];
+      ctx.fillText(
+        series[si].values[i].toLocaleString('id-ID', { maximumFractionDigits: 2 }),
+        cx,
+        yTop - 3 - rank * 14,
+      );
     });
   });
   drawLabels(ctx, labels, a.padL, step, a.padT + a.plotH + 8);
